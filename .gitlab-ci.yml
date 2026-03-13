@@ -7,7 +7,7 @@ validate:ansible:
   image: cytopia/ansible:latest
   script:
     - ansible-playbook ansible/playbooks/deploy.yml --syntax-check
-  
+
 lint:ansible:
   stage: lint
   image: cytopia/ansible:latest
