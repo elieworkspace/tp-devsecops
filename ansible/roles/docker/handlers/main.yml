@@ -1,17 +1,17 @@
 ---
 # Handler 1 : démarre le service Docker
-- name: start docker
+- name: Start docker
   ansible.builtin.service:
     name: docker
     state: started
-  listen: "start docker"
+  listen: "Start docker"
 
 # Handler 2 : active le démarrage au boot
-- name: enable docker
+- name: Enable docker
   ansible.builtin.service:
     name: docker
     enabled: true
 
 # Handler 3 : réinitialise la connexion pour les permissions
-- name: reload user permissions
+- name: Reload user permissions
   ansible.builtin.meta: reset_connection
