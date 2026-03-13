@@ -5,15 +5,17 @@ stages:
 validate:ansible:
   stage: validate
   image: cytopia/ansible:latest
+  variables:
+    ANSIBLE_ROLES_PATH: "ansible/roles"
   script:
-    - cd ansible
-    - ansible-playbook playbooks/deploy.yml --syntax-check
+    - ansible-playbook ansible/playbooks/deploy.yml --syntax-check
 
 lint:ansible:
   stage: lint
   image: cytopia/ansible:latest
+  variables:
+    ANSIBLE_ROLES_PATH: "ansible/roles"
   script:
-    - cd ansible
-    - ansible-lint playbooks/deploy.yml
+    - ansible-lint ansible/playbooks/deploy.yml
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
