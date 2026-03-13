@@ -1,0 +1,18 @@
+# Terraform
+*.tfstate*
+.terraform/
+.terraform.lock.hcl
+
+# Secrets AWS
+*.csv
+.aws/
+credentials
+
+# Clés SSH
+*.pem
+*.key
+id_rsa*
+
+./git-secrets
+
+bin

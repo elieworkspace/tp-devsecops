@@ -1,0 +1,67 @@
+---
+# 1. Installation des prérequis système
+- name: Installer les prérequis système
+  ansible.builtin.dnf:
+    name:
+      - yum-utils
+      - device-mapper-persistent-data
+      - lvm2
+    state: present
+  become: true
+
+# 2. Ajout du dépôt officiel Docker
+- name: Ajouter le dépôt Docker
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/centos/docker-ce.repo
+    dest: /etc/yum.repos.d/docker-ce.repo
+  become: true
+
+# 3. Installation de Docker
+- name: Installer les paquets Docker
+  ansible.builtin.dnf:
+    name:
+      - docker
+    state: present
+  notify: start docker
+  become: true
+
+# 4. Installation de Docker Compose
+- name: Télécharger Docker Compose
+  ansible.builtin.get_url:
+    url: "https://github.com/docker/compose/releases/download/v{{ docker_compose_version }}/docker-compose-linux-x86_64"
+    dest: /usr/local/bin/docker-compose
+    mode: '0755'
+  become: true
+
+# 5. Ajout de l'utilisateur au groupe docker
+- name: Ajouter l'utilisateur au groupe docker
+  ansible.builtin.user:
+    name: "{{ docker_user }}"
+    groups: docker
+    append: true
+  notify: reload user permissions
+  become: true
+
+# 5.5 Démarrer Docker avant le bench
+- name: Démarrer et activer le service Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+  become: true
+  
+# 6. Docker Bench Security
+- name: Exécuter Docker Bench Security
+  ansible.builtin.command: >
+    docker run --rm --net host --pid host --userns host --cap-add audit_control
+    -v /etc:/etc:ro -v /lib/systemd:/lib/systemd:ro -v /usr/bin/containerd:/usr/bin/containerd:ro
+    -v /usr/bin/runc:/usr/bin/runc:ro -v /usr/lib/systemd:/usr/lib/systemd:ro
+    -v /var/lib:/var/lib:ro -v /var/run/docker.sock:/var/run/docker.sock:ro
+    --label docker_bench_security docker/docker-bench-security
+  register: bench_result
+  become: true
+  ignore_errors: true
+
+- name: Afficher le rapport Docker Bench Security
+  ansible.builtin.debug:
+    var: bench_result.stdout_lines
