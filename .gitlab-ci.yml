@@ -12,11 +12,11 @@ validate:ansible:
 
 lint:ansible:
   stage: lint
-  image: cytopia/ansible:latest
+  image: python:3.11
   variables:
     ANSIBLE_ROLES_PATH: "ansible/roles"
   script:
-    - pip install ansible-lint
+    - pip install ansible-lint --quiet
     - ansible-lint ansible/playbooks/deploy.yml
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
